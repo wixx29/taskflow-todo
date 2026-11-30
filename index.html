@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Todo App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>TaskFlow<span>.</span></h1>
+            <p>Organize your day, achieve your goals.</p>
+        </header>
+
+        <main class="todo-card">
+
+            <div class="task-heading">
+                <div>
+                    <h2>My Tasks</h2>
+                    <p id="task-count">0 tasks remaining</p>
+                </div>
+                <div class="date" id="current-date"></div>
+            </div>
+
+            <form id="todo-form">
+                <input
+                    type="text"
+                    id="todo-input"
+                    placeholder="What needs to be done?"
+                    autocomplete="off"
+                    required
+                >
+                <button type="submit">+ Add Task</button>
+            </form>
+
+            <div class="filters">
+                <button class="filter active" data-filter="all">All</button>
+                <button class="filter" data-filter="pending">Pending</button>
+                <button class="filter" data-filter="completed">Completed</button>
+            </div>
+
+            <ul id="todo-list"></ul>
+
+            <div class="empty-state" id="empty-state">
+                <div class="empty-icon">✓</div>
+                <h3>Nothing here yet!</h3>
+                <p>Add a task and get things moving.</p>
+            </div>
+
+            <footer>
+                <span id="completed-count">0 completed</span>
+                <button id="clear-completed">Clear completed</button>
+            </footer>
+
+        </main>
+
+        <p class="credit">Stay focused. Keep growing. 🚀</p>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
