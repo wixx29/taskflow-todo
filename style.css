@@ -91,3 +91,306 @@ h1 { font-family: var(--head); font-weight: 800; font-size: 40px; letter-spacing
 @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
 @media (max-width: 500px) { .panel { padding: 18px 14px; } .row-btns { flex-direction: column; } .options .primary { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+
+
+/* ---------- Daily Planner ---------- */
+
+.planner {
+  margin-bottom: 20px;
+}
+
+.planner-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.planner-header h2 {
+  font-family: var(--head);
+  font-size: 22px;
+}
+
+.planner-header p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Block form */
+
+#block-form {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+#block-form[hidden] {
+  display: none;
+}
+
+#block-title {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.block-time-inputs {
+  display: flex;
+  gap: 12px;
+}
+
+.block-time-inputs label {
+  flex: 1;
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.block-time-inputs input {
+  width: 100%;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.block-alarm-option {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.block-form-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Timeline */
+
+.daily-timeline {
+  display: grid;
+  gap: 18px;
+}
+
+.planner-empty {
+  text-align: center;
+  padding: 28px 10px;
+  color: var(--muted);
+}
+
+.planner-empty h3 {
+  color: var(--ink);
+  font-family: var(--head);
+}
+
+.planner-empty[hidden] {
+  display: none;
+}
+
+@media (max-width: 500px) {
+  .planner-header {
+    align-items: flex-start;
+  }
+
+  .block-time-inputs {
+    flex-direction: column;
+  }
+
+  .planner-header button {
+    width: 100%;
+  }
+}
+
+
+/* Time Block Cards */
+
+.time-block {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.time-block h3 {
+  font-family: var(--head);
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+
+.time-block-range {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.time-block .tag {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+
+/* ---------- Planner Subtasks ---------- */
+
+.subtask-list {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.subtask-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.subtask-item input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+.subtask-item .completed {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.subtask-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.subtask-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.subtask-form button {
+  white-space: nowrap;
+}
+
+@media (max-width: 500px) {
+  .subtask-form {
+    flex-direction: column;
+  }
+}
+
+
+/* ---------- Time Block Progress ---------- */
+
+.block-progress-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.block-progress-track {
+  width: 100%;
+  height: 7px;
+  background: var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.block-progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--ok);
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+/* Timeline accent */
+
+.time-block {
+  position: relative;
+  margin-left: 12px;
+}
+
+.time-block::before {
+  content: "";
+  position: absolute;
+  left: -17px;
+  top: 20px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface);
+}
+
+
+/* ---------- Planner Alarm ---------- */
+
+#planner-alarm-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+#planner-alarm-modal[hidden] {
+  display: none;
+}
+
+#planner-alarm-modal .modal-content {
+  width: 100%;
+  max-width: 380px;
+  padding: 28px;
+  text-align: center;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+}
+
+.alarm-icon {
+  display: block;
+  font-size: 38px;
+  margin-bottom: 12px;
+}
+
+#planner-alarm-modal h2 {
+  font-family: var(--head);
+  margin-bottom: 10px;
+}
+
+#planner-alarm-title {
+  color: var(--muted);
+  margin-bottom: 22px;
+}
+

@@ -67,6 +67,67 @@
           <button class="link-danger" id="clear-completed">Clear completed</button>
         </footer>
       </main>
+      
+<!-- Daily Planner -->
+<section class="panel planner" id="daily-planner">
+
+  <div class="planner-header">
+    <div>
+      <h2>Daily Planner</h2>
+      <p>Plan your day, one block at a time.</p>
+    </div>
+    <button class="primary" id="add-block-btn">
+      + Add time block
+    </button>
+  </div>
+
+  <!-- Add Time Block Form -->
+  <form id="block-form" hidden>
+
+    <input
+      type="text"
+      id="block-title"
+      placeholder="Headline: e.g. Java Study Session"
+      maxlength="80"
+      required
+    >
+
+    <div class="block-time-inputs">
+      <label>
+        Start time
+        <input type="time" id="block-start" required>
+      </label>
+
+      <label>
+        End time
+        <input type="time" id="block-end" required>
+      </label>
+    </div>
+
+    <label class="block-alarm-option">
+      <input type="checkbox" id="block-alarm" checked>
+      Enable alarm when this block starts
+    </label>
+
+    <div class="block-form-actions">
+      <button type="submit" class="primary">Save time block</button>
+      <button type="button" class="ghost" id="cancel-block-btn">
+        Cancel
+      </button>
+    </div>
+
+  </form>
+
+  <!-- Daily Timeline -->
+  <div id="daily-timeline" class="daily-timeline">
+  </div>
+
+  <div class="planner-empty" id="planner-empty">
+    <h3>Your day is waiting!</h3>
+    <p>Create your first time block to start planning.</p>
+  </div>
+
+</section>
 
       <aside class="panel focus">
         <h2>Focus timer</h2>
@@ -97,6 +158,23 @@
       </div>
     </div>
   </div>
+
+
+<!-- Daily Planner Alarm Modal -->
+<div class="modal" id="planner-alarm-modal" hidden>
+  <div class="modal-content">
+    <span class="alarm-icon">⏰</span>
+
+    <h2>Time to get started!</h2>
+
+    <p id="planner-alarm-title"></p>
+
+    <button class="primary wide" id="dismiss-planner-alarm">
+      Dismiss alarm
+    </button>
+  </div>
+</div>
+
 
   <script src="script.js"></script>
 </body>

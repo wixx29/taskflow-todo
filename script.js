@@ -17,8 +17,111 @@ const store = {
 let todos = store.get("taskflow.todos", []);
 let filter = "all";
 let query = "";
+
+/* ---------- Daily Planner ---------- */
+
+let dailyPlan = store.get("taskflow.dailyPlan", []);
+
+const saveDailyPlan = () => {
+  store.set("taskflow.dailyPlan", dailyPlan);
+};
+
+
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
 const save = () => store.set("taskflow.todos", todos);
+
+
+/* ---------- Daily Planner: Block Creation ---------- */
+
+const blockForm = $("#block-form");
+const timeline = $("#daily-timeline");
+
+// Open the form
+$("#add-block-btn").addEventListener("click", () => {
+  blockForm.hidden = false;
+  $("#block-title").focus();
+});
+
+// Close the form
+$("#cancel-block-btn").addEventListener("click", () => {
+  blockForm.reset();
+  blockForm.hidden = true;
+});
+
+// Convert 24-hour time into readable time
+function formatTime(time) {
+  const [hours, minutes] = time.split(":");
+
+  return new Date(2000, 0, 1, Number(hours), Number(minutes))
+    .toLocaleTimeString([], {
+      hour: "numeric",
+      minute: "2-digit"
+    });
+}
+
+// Display saved time blocks
+function renderDailyPlan() {
+  timeline.replaceChildren();
+
+  const sortedBlocks = [...dailyPlan].sort((a, b) =>
+    a.startTime.localeCompare(b.startTime)
+  );
+
+  $("#planner-empty").hidden = sortedBlocks.length > 0;
+
+  sortedBlocks.forEach((block) => {
+    const card = document.createElement("article");
+    card.className = "time-block";
+
+    const heading = document.createElement("h3");
+    heading.textContent = block.title;
+
+    const time = document.createElement("p");
+    time.className = "time-block-range";
+    time.textContent =
+      `${formatTime(block.startTime)} – ${formatTime(block.endTime)}`;
+
+    const alarm = document.createElement("span");
+    alarm.className = "tag";
+    alarm.textContent = block.alarm ? "Alarm on" : "Alarm off";
+
+    card.append(heading, time, alarm);
+    timeline.append(card);
+  });
+}
+
+// Save a new time block
+blockForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const title = $("#block-title").value.trim();
+  const startTime = $("#block-start").value;
+  const endTime = $("#block-end").value;
+
+  if (!title || !startTime || !endTime) return;
+
+  if (endTime <= startTime) {
+    alert("End time must be later than start time.");
+    return;
+  }
+
+  dailyPlan.push({
+    id: uid(),
+    title: title,
+    startTime: startTime,
+    endTime: endTime,
+    alarm: $("#block-alarm").checked,
+    alarmed: false,
+    tasks: []
+  });
+
+  saveDailyPlan();
+  renderDailyPlan();
+
+  blockForm.reset();
+  blockForm.hidden = true;
+});
+
 
 /* ---------- Sound (Web Audio, no files needed) ---------- */
 let audioCtx;
@@ -363,4 +466,209 @@ $("#today").textContent = new Date().toLocaleDateString(undefined, { weekday: "l
 updateNotifyBtn();
 drawTimer();
 render();
+
+
+function renderDailyPlan() {
+  timeline.replaceChildren();
+
+  const sortedBlocks = [...dailyPlan].sort((a, b) =>
+    a.startTime.localeCompare(b.startTime)
+  );
+
+  $("#planner-empty").hidden = sortedBlocks.length > 0;
+
+  sortedBlocks.forEach((block) => {
+    const card = document.createElement("article");
+    card.className = "time-block";
+
+    const heading = document.createElement("h3");
+    heading.textContent = block.title;
+
+    const time = document.createElement("p");
+    time.className = "time-block-range";
+    time.textContent =
+      `${formatTime(block.startTime)} – ${formatTime(block.endTime)}`;
+
+    const alarm = document.createElement("span");
+    alarm.className = "tag";
+    alarm.textContent = block.alarm ? "Alarm on" : "Alarm off";
+
+    // Subtask list
+    const taskList = document.createElement("div");
+    taskList.className = "subtask-list";
+
+    const tasks = block.tasks || [];
+
+
+const completedTasks = tasks.filter(task => task.completed).length;
+
+const progress = tasks.length
+  ? Math.round((completedTasks / tasks.length) * 100)
+  : 0;
+
+// Progress information
+const progressInfo = document.createElement("div");
+progressInfo.className = "block-progress-info";
+
+const progressText = document.createElement("span");
+progressText.textContent =
+  `${completedTasks} of ${tasks.length} tasks completed`;
+
+const progressPercent = document.createElement("span");
+progressPercent.textContent = `${progress}%`;
+
+progressInfo.append(progressText, progressPercent);
+
+// Progress bar
+const progressTrack = document.createElement("div");
+progressTrack.className = "block-progress-track";
+
+const progressFill = document.createElement("div");
+progressFill.className = "block-progress-fill";
+progressFill.style.width = `${progress}%`;
+
+progressTrack.append(progressFill);
+
+
+    tasks.forEach((task) => {
+      const label = document.createElement("label");
+      label.className = "subtask-item";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = task.completed;
+
+      const taskText = document.createElement("span");
+      taskText.textContent = task.title;
+
+      if (task.completed) {
+        taskText.classList.add("completed");
+      }
+
+      checkbox.addEventListener("change", () => {
+        task.completed = checkbox.checked;
+        saveDailyPlan();
+        renderDailyPlan();
+      });
+
+      label.append(checkbox, taskText);
+      taskList.append(label);
+    });
+
+    // Add subtask form
+    const taskForm = document.createElement("form");
+    taskForm.className = "subtask-form";
+
+    const taskInput = document.createElement("input");
+    taskInput.type = "text";
+    taskInput.placeholder = "Add a task...";
+    taskInput.required = true;
+
+    const addTaskBtn = document.createElement("button");
+    addTaskBtn.type = "submit";
+    addTaskBtn.textContent = "+ Add task";
+    addTaskBtn.className = "ghost";
+
+    taskForm.append(taskInput, addTaskBtn);
+
+    taskForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const title = taskInput.value.trim();
+
+      if (!title) return;
+
+      if (!block.tasks) {
+        block.tasks = [];
+      }
+
+      block.tasks.push({
+        id: uid(),
+        title: title,
+        completed: false
+      });
+
+      saveDailyPlan();
+      renderDailyPlan();
+    });
+
+    card.append(
+  heading,
+  time,
+  alarm,
+  progressInfo,
+  progressTrack,
+  taskList,
+  taskForm
+);
+    timeline.append(card);
+  });
+}
+
+
+/* ---------- Daily Planner Alarm ---------- */
+
+let activePlannerAlarm = false;
+
+function getTodayDate() {
+  const now = new Date();
+
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function ringPlannerBlock(block) {
+  if (activePlannerAlarm) return;
+
+  activePlannerAlarm = true;
+
+  $("#planner-alarm-title").textContent =
+    `${block.title} (${formatTime(block.startTime)})`;
+
+  $("#planner-alarm-modal").hidden = false;
+
+  // Play alarm sound
+  beep(1000, 0.5);
+
+  // Browser notification
+  notify("TaskFlow: Time to start!", block.title);
+}
+
+// Check planner alarms every second
+function checkPlannerAlarms() {
+  const now = new Date();
+
+  const currentTime =
+    `${String(now.getHours()).padStart(2, "0")}:` +
+    `${String(now.getMinutes()).padStart(2, "0")}`;
+
+  const today = getTodayDate();
+
+  dailyPlan.forEach((block) => {
+    if (
+      block.alarm &&
+      block.startTime <= currentTime &&
+      block.alarmDate !== today
+    ) {
+      // Save the date so this block rings only once per day
+      block.alarmDate = today;
+
+      saveDailyPlan();
+      ringPlannerBlock(block);
+    }
+  });
+}
+
+// Dismiss planner alarm
+$("#dismiss-planner-alarm").addEventListener("click", () => {
+  $("#planner-alarm-modal").hidden = true;
+  activePlannerAlarm = false;
+});
+
+
+
 setInterval(checkAlarms, 1000);
+setInterval(checkPlannerAlarms, 1000);
