@@ -394,3 +394,34 @@ h1 { font-family: var(--head); font-weight: 800; font-size: 40px; letter-spacing
   margin-bottom: 22px;
 }
 
+
+/* ---------- Planner Block Actions ---------- */
+
+.block-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.block-actions button {
+  padding: 7px 14px;
+  font-size: 12px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.delete-block-btn {
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.block-actions button:hover {
+  opacity: 0.8;
+}
+
+@media (max-width: 500px) {
+  .block-actions button {
+    flex: 1;
+  }
+}
+

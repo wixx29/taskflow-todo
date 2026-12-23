@@ -14,6 +14,7 @@ A simple and responsive Todo List application built using HTML, CSS, and JavaScr
 - Responsive user interface
 - Responsive timer
 - Alaram
+- Daily Day Planner
 
 ## Technologies Used
 

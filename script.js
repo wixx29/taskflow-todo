@@ -493,6 +493,32 @@ function renderDailyPlan() {
     alarm.className = "tag";
     alarm.textContent = block.alarm ? "Alarm on" : "Alarm off";
 
+
+// Edit and Delete buttons
+const actions = document.createElement("div");
+actions.className = "block-actions";
+
+const editBtn = document.createElement("button");
+editBtn.type = "button";
+editBtn.className = "ghost";
+editBtn.textContent = "Edit";
+
+editBtn.addEventListener("click", () => {
+  editDailyBlock(block.id);
+});
+
+const deleteBtn = document.createElement("button");
+deleteBtn.type = "button";
+deleteBtn.className = "ghost delete-block-btn";
+deleteBtn.textContent = "Delete";
+
+deleteBtn.addEventListener("click", () => {
+  deleteDailyBlock(block.id);
+});
+
+actions.append(editBtn, deleteBtn);
+
+
     // Subtask list
     const taskList = document.createElement("div");
     taskList.className = "subtask-list";
@@ -596,14 +622,84 @@ progressTrack.append(progressFill);
   heading,
   time,
   alarm,
+  actions,
   progressInfo,
   progressTrack,
   taskList,
   taskForm
+
 );
     timeline.append(card);
   });
 }
+
+
+/* ---------- Edit Daily Planner Block ---------- */
+
+function editDailyBlock(id) {
+  const block = dailyPlan.find(item => item.id === id);
+
+  if (!block) return;
+
+  const newTitle = prompt("Enter block title:", block.title);
+
+  if (newTitle === null) return;
+
+  const title = newTitle.trim();
+
+  if (!title) {
+    alert("Block title cannot be empty.");
+    return;
+  }
+
+  const newStart = prompt("Enter start time (HH:MM):", block.startTime);
+
+  if (newStart === null) return;
+
+  const newEnd = prompt("Enter end time (HH:MM):", block.endTime);
+
+  if (newEnd === null) return;
+
+  // Validate time format
+  const validTime = time =>
+    /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
+
+  if (!validTime(newStart) || !validTime(newEnd)) {
+    alert("Please enter time in HH:MM format.");
+    return;
+  }
+
+  if (newEnd <= newStart) {
+    alert("End time must be later than start time.");
+    return;
+  }
+
+  block.title = title;
+  block.startTime = newStart;
+  block.endTime = newEnd;
+
+  // Allow the edited block to trigger its alarm again
+  block.alarmDate = null;
+
+  saveDailyPlan();
+  renderDailyPlan();
+}
+
+/* ---------- Delete Daily Planner Block ---------- */
+
+function deleteDailyBlock(id) {
+  const confirmed = confirm(
+    "Are you sure you want to delete this time block?"
+  );
+
+  if (!confirmed) return;
+
+  dailyPlan = dailyPlan.filter(block => block.id !== id);
+
+  saveDailyPlan();
+  renderDailyPlan();
+}
+
 
 
 /* ---------- Daily Planner Alarm ---------- */
